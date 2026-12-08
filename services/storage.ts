@@ -1,26 +1,47 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { AppData } from './types';
+import { prototypeCoachReply } from './coaching';
+// Keep the Phase 1 storage key: migration extends the existing account, never replaces it.
+const accountKey = 'fikrova.phase1';
 export const initialData: AppData = {
-  registered: false, role: 'Founder', name: 'Alex Morgan', email: '', title: 'Founder & creative thinker',
-  bio: 'Building meaningful ideas at the intersection of creativity and technology.',
-  interests: [], industry: 'Creative Technology', stage: 'Seed', funding: '$250,000', project: 'StudioNova',
-  mode: 'dark', language: 'en', contactSync: false, frozen: false,
-  saved: [], liked: [], following: ['Maya Chen'], connections: [], applied: [], completed: [],
-  suggestions: [], artworks: [], messages: {}, notificationsRead: false,
+ registered: false, role: 'Founder', name: 'Alex Morgan', email: '', title: 'Founder & creative thinker',
+ bio: 'Building meaningful ideas at the intersection of creativity and technology.',
+ interests: [], industry: 'Creative Technology', stage: 'Seed', funding: '$250,000', project: 'StudioNova',
+ mode: 'dark', language: 'en', contactSync: false, frozen: false,
+ saved: [], liked: [], following: ['Maya Chen'], connections: [], applied: [], completed: [],
+ suggestions: [], artworks: [], messages: {}, notificationsRead: false,
+ startups: [], interested: [], notifications: [], comments: {}, assessment: Array(7).fill(null),
+ lessonProgress: {}, activity: [], dismissedNotifications: [], contacts: [],
 };
+export function migrateAccount(stored: Partial<AppData>): AppData {
+ const data = { ...initialData, ...stored };
+ const arrayKeys = ['interests', 'startups', 'interested', 'notifications', 'activity', 'dismissedNotifications', 'assessment', 'artworks', 'suggestions', 'saved', 'liked', 'following', 'connections', 'applied', 'completed', 'contacts'] as const;
+ for (const key of arrayKeys) {
+  if (!Array.isArray(data[key])) (data as unknown as Record<string, unknown>)[key] = initialData[key];
+ }
+ data.comments = data.comments && typeof data.comments === 'object' ? data.comments : {};
+ data.lessonProgress = data.lessonProgress && typeof data.lessonProgress === 'object' ? data.lessonProgress : {};
+ data.messages = data.messages && typeof data.messages === 'object' ? data.messages : {};
+ data.artworks = data.artworks.map(a => ({ ...a, owned: true }));
+ data.mode = data.mode === 'light' ? 'light' : 'dark';
+ data.language = data.language === 'ar' ? 'ar' : 'en';
+ data.role = ['Founder', 'Investor', 'Visitor'].includes(data.role) ? data.role : 'Founder';
+ data.assessment = Array.from({ length: 7 }, (_, i) => {
+  const value = data.assessment[i]; return typeof value === 'number' && Number.isFinite(value) ? Math.max(0, Math.min(4, Math.round(value))) : null;
+ });
+ // Phase 1 contactSync was only a preference; do not treat it as a granted permission.
+ if (!data.contacts.length) data.contactSync = false;
+ return data;
+}
 export async function loadAccount(): Promise<AppData> {
-  try { const raw = await AsyncStorage.getItem('fikrova.phase1'); return raw ? { ...initialData, ...JSON.parse(raw) } : { ...initialData }; }
-  catch { return { ...initialData }; }
+ const raw = await AsyncStorage.getItem(accountKey);
+ if (!raw) return migrateAccount({});
+ try { return migrateAccount(JSON.parse(raw)); } catch { return migrateAccount({}); }
 }
-export async function storeAccount(data: AppData) { await AsyncStorage.setItem('fikrova.phase1', JSON.stringify(data)); }
+export async function storeAccount(data: AppData) { await AsyncStorage.setItem(accountKey, JSON.stringify(data)); }
 export function validateRegistration(email: string, password: string) {
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Enter a valid email address.';
-  if (password.length < 6) return 'Use at least 6 characters for your password.';
-  return '';
+ if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return 'Enter a valid email address.';
+ if (password.length < 6) return 'Use at least 6 characters for your password.';
+ return '';
 }
-export function coachReply(text: string) {
-  const value = text.toLowerCase();
-  if (value.includes('deck') || value.includes('pitch') || value.includes('presentation')) return 'Pitch review · Demo feedback\n\n1. Lead with a specific customer problem, not your product.\n2. Quantify the market and explain your wedge.\n3. Show evidence: pilots, revenue, or retention.\n4. Make your funding ask explicit, with 18-month milestones.\n\nYour next step: share your opening paragraph and I will help sharpen it.';
-  if (value.includes('weak') || value.includes('risk')) return 'Risk assessment · Demo feedback\n\nThe most common gaps are an unvalidated customer need, an unclear revenue model, and assumptions about acquisition cost.\n\nTest one assumption this week: interview five target customers and record what they already pay to solve the problem.';
-  return 'Founder coaching · Demo feedback\n\nStart with three things: who your customer is, the problem you solve, and what makes your approach different.\n\nFor a stronger story, connect each claim to evidence. Tell me your idea or paste your pitch and we can work through it together.';
-}
+export const coachReply = prototypeCoachReply;
