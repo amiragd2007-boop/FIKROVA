@@ -1,43 +1,27 @@
 {
   "expo": {
-    "name": "onspace-app",
+    "name": "FIKROVA",
     "slug": "onspace-app",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/logo.png",
     "scheme": "onspaceapp",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
-    "ios": {
-      "supportsTablet": true
-    },
+    "ios": { "supportsTablet": true },
     "android": {
-      "adaptiveIcon": {
-        "foregroundImage": "./assets/images/logo.png",
-        "backgroundColor": "#ffffff"
-      },
-      "edgeToEdgeEnabled": true
+      "adaptiveIcon": { "foregroundImage": "./assets/images/logo.png", "backgroundColor": "#32327B" },
+      "edgeToEdgeEnabled": true,
+      "blockedPermissions": ["android.permission.WRITE_CONTACTS"]
     },
-    "web": {
-      "bundler": "metro",
-      "output": "static",
-      "favicon": "./assets/images/logo.png"
-    },
+    "web": { "bundler": "metro", "output": "static", "favicon": "./assets/images/logo.png" },
     "plugins": [
       "expo-router",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/images/logo.png",
-          "imageWidth": 200,
-          "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
-        }
-      ],
-      "expo-web-browser"
+      ["expo-splash-screen", { "image": "./assets/images/logo.png", "imageWidth": 200, "resizeMode": "contain", "backgroundColor": "#32327B" }],
+      "expo-web-browser",
+      ["expo-contacts", { "contactsPermission": "FIKROVA imports contact names to your on-device account only when you enable contacts." }],
+      ["expo-image-picker", { "photosPermission": "FIKROVA uses your selected images to publish artwork and share in local conversations.", "cameraPermission": false, "microphonePermission": false }]
     ],
-    "experiments": {
-      "typedRoutes": true
-    }
+    "experiments": { "typedRoutes": true }
   }
 }

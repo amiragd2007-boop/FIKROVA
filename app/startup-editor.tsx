@@ -1,0 +1,19 @@
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Screen } from '@/components/layout/Screen';
+import { Panel, DemoNotice } from '@/components/feature/Panels';
+import { Button, Chip, Field } from '@/components/ui/Controls';
+import { SuccessState } from '@/components/ui/Feedback';
+import { useStartupEditor } from '@/hooks/useStartupEditor';
+import { useAccount } from '@/hooks/useAccount';
+import { interests } from '@/services/catalog';
+import { spacing } from '@/constants/theme';
+export default function StartupEditorPage() {
+ const { id } = useLocalSearchParams<{ id?: string }>(); const { data, ready, theme } = useAccount(); const form = useStartupEditor(id);
+ if (ready && !data.registered) return <Redirect href="/"/>;
+ if (data.role === 'Visitor' || data.frozen) return <Redirect href="/(tabs)"/>;
+ return <Screen title={id ? 'Edit startup' : 'Add Startup'} back><DemoNotice>Publish a short public summary, not your complete pitch deck. Private documents belong in a conversation.</DemoNotice>{form.success ? <><SuccessState message="Startup saved. It is now visible in your Startups and local discovery."/><Button title="View my startups" icon="arrow-right" onPress={form.done}/></> : <><Field label="Startup name" value={form.draft.name} onChangeText={v => form.change('name', v)} maxLength={100}/><Field label="Idea summary" multiline value={form.draft.summary} onChangeText={v => form.change('summary', v)} maxLength={500} placeholder="Describe the problem and your solution without confidential details."/><Text style={[styles.hint, { color: theme.text }]}>{form.draft.summary.length} / 500 · PUBLIC</Text><Text style={[styles.label, { color: theme.text }]}>Project category</Text><View style={styles.rail}><FlatList horizontal data={interests} keyExtractor={item => item} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips} renderItem={({ item }) => <Chip label={item} selected={form.draft.industry === item} onPress={() => form.change('industry', item)}/>}/></View><Text style={[styles.label, { color: theme.text }]}>Development stage</Text><View style={styles.options}>{['Idea', 'Pre-seed', 'Seed', 'Growth'].map(stage => <Chip key={stage} label={stage} selected={form.draft.stage === stage} onPress={() => form.change('stage', stage)}/>)}</View><Field label="Team size" keyboardType="number-pad" value={form.team} onChangeText={form.setTeam}/><Field label="Required funding (USD)" keyboardType="default" value={form.draft.funding} onChangeText={v => form.change('funding', v)} placeholder="$250,000"/><Panel title="Basic details"><Field label="Location (optional)" value={form.draft.location} onChangeText={v => form.change('location', v)}/><Field label="Website (optional)" value={form.draft.website} onChangeText={v => form.change('website', v)} autoCapitalize="none" keyboardType="url" placeholder="https://"/></Panel>{form.error ? <FieldError text={form.error}/> : null}<Button title={id ? 'Save startup changes' : 'Publish Startup'} icon="upload" onPress={form.publish}/></>}</Screen>;
+}
+function FieldError({ text }: { text: string }) { const { theme } = useAccount(); return <View accessibilityRole="alert" style={{ flexDirection: 'row', gap: spacing.sm, alignItems: 'center' }}><Feather name="alert-circle" size={20} color={theme.accent}/><Text style={[styles.error, { color: theme.accent, flex: 1 }]}>{text}</Text></View>; }
+const styles = StyleSheet.create({ label: { fontSize: 16, fontWeight: '600' }, hint: { fontSize: 12, lineHeight: 20 }, rail: { minHeight: 48 }, chips: { gap: spacing.sm, alignItems: 'center' }, options: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }, error: { fontSize: 16, lineHeight: 26 } });

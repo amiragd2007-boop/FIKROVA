@@ -1,16 +1,24 @@
 import { people } from './catalog';
+import { fundingAmount } from './startups';
 export function investorRecommendations(industry: string, stage: string, funding: string) {
- const amount = Number(funding.replace(/[^0-9.]/g, '')) || 250000;
+ const amount = fundingAmount(funding);
  return people.filter(p => p.role === 'Investor').map(p => {
   const limits = p.id === 'maya' ? [100000, 500000] : p.id === 'omar' ? [50000, 250000] : [250000, 1000000];
-  const score = 55 + (p.industry === industry ? 20 : 7) + (p.stage === stage ? 15 : 5) + (amount >= limits[0] && amount <= limits[1] ? 10 : 3);
-  return { ...p, score };
- }).sort((a, b) => b.score - a.score);
+  const sufficient = Boolean(industry && stage && amount !== null && amount > 0);
+  const score = sufficient ? (p.industry === industry ? 40 : 0) + (p.stage === stage ? 30 : 0) + (amount !== null && amount >= limits[0] && amount <= limits[1] ? 30 : 0) : null;
+  return { ...p, score, scoreAvailable: sufficient };
+ }).sort((a, b) => (b.score || 0) - (a.score || 0));
 }
 export const readinessIndicators = [
- { title: 'Problem validation', description: 'Have customers confirmed a problem worth solving?', recommendation: 'Interview five potential customers and document their current workarounds.' },
- { title: 'Market opportunity', description: 'Can you quantify a reachable, growing market?', recommendation: 'Build a bottom-up market estimate from customer count and annual spend.' },
- { title: 'Traction & evidence', description: 'Do you have pilots, users, revenue, or retention?', recommendation: 'Run a pilot with a clear success metric and collect evidence.' },
- { title: 'Business model', description: 'Are pricing and unit economics supported by evidence?', recommendation: 'Test willingness to pay and estimate acquisition cost and gross margin.' },
- { title: 'Team & execution', description: 'Does the team have the skills and a clear roadmap?', recommendation: 'Define ownership and milestones for the next 18 months.' },
+ { title: 'Business model', description: 'Are your pricing, revenue, and unit economics supported by evidence?', recommendation: 'Test willingness to pay and model acquisition cost and gross margin.' },
+ { title: 'Market opportunity', description: 'Have you quantified a reachable market and validated customer need?', recommendation: 'Interview customers and build a bottom-up market estimate.' },
+ { title: 'Product development stage', description: 'Do you have a tested product, pilot, or working solution?', recommendation: 'Run a product pilot with one measurable success criterion.' },
+ { title: 'Financial planning', description: 'Do you understand runway, burn rate, and use of funds?', recommendation: 'Create an 18-month budget and test conservative assumptions.' },
+ { title: 'Team capabilities', description: 'Does your team cover critical skills with clear ownership?', recommendation: 'Identify capability gaps and assign milestones to accountable owners.' },
+ { title: 'Competitive advantage', description: 'Can customers explain why your solution beats alternatives?', recommendation: 'Compare alternatives and test your differentiation with customers.' },
+ { title: 'Pitch presentation quality', description: 'Does your pitch connect problem, evidence, and a clear funding ask?', recommendation: 'Rehearse a five-minute story and link every major claim to evidence.' },
 ];
+export function assessmentScore(answers: (number | null)[]) {
+ const values = readinessIndicators.map((_, index) => Math.max(0, Math.min(4, answers[index] ?? 0)));
+ return Math.round(values.reduce((sum, value) => sum + value, 0) / (readinessIndicators.length * 4) * 100);
+}

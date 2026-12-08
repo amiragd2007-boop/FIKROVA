@@ -1,0 +1,17 @@
+export const phase2Translations: Record<string, string> = {
+ 'Appearance': 'المظهر', 'Account controls': 'إدارة الحساب', 'Basic details': 'التفاصيل الأساسية',
+ 'Edit creative interests': 'تعديل الاهتمامات الإبداعية', 'Edit startup preferences': 'تعديل تفضيلات الشركات الناشئة',
+ 'Unfreeze account': 'إلغاء تجميد الحساب', 'Cancel': 'إلغاء', 'Delete startup': 'حذف الشركة الناشئة',
+ 'Save startup changes': 'حفظ تعديلات الشركة الناشئة', 'Location (optional)': 'الموقع (اختياري)', 'Website (optional)': 'الموقع الإلكتروني (اختياري)',
+ 'View my startups': 'عرض شركاتي الناشئة', 'Discover startup summaries': 'استكشاف ملخصات الشركات الناشئة',
+ 'Open resource': 'فتح المورد', 'Close resource': 'إغلاق المورد', 'Share / export template': 'مشاركة أو تصدير القالب',
+ 'Open saved item': 'فتح العنصر المحفوظ', 'Remove from saved': 'إزالة من المحفوظات', 'Upload image': 'رفع صورة', 'Change image': 'تغيير الصورة',
+ 'Add artwork': 'إضافة عمل فني', 'Close editor': 'إغلاق المحرر', 'Problem title': 'عنوان المشكلة', 'Your shared problems': 'مشكلاتك المنشورة',
+ 'Attachment options': 'خيارات المرفقات', 'Remove attachment': 'إزالة المرفق', 'Share in a conversation': 'مشاركة في محادثة',
+ 'All industries': 'كل المجالات', 'Profile': 'الملف الشخصي', 'Following': 'المتابَعون', 'Preview reply': 'معاينة الرد التجريبي',
+ 'View investor profile': 'عرض ملف المستثمر', 'Skip': 'تخطي', 'Connect': 'تواصل', 'Partner profile': 'ملف الشريك',
+ 'Full-time': 'دوام كامل', 'Part-time': 'دوام جزئي', 'Freelance': 'عمل مستقل', 'View job details': 'عرض تفاصيل الوظيفة',
+ 'Apply · Prototype': 'تقديم طلب تجريبي', 'Save opportunity': 'حفظ الفرصة', 'Not yet': 'ليس بعد', 'Exploring': 'قيد الاستكشاف',
+ 'Some evidence': 'بعض الأدلة', 'Validated': 'تم التحقق', 'Proven': 'مثبت', 'Strengths': 'نقاط القوة',
+ 'Weaknesses & recommendations': 'نقاط الضعف والتوصيات', 'Overall result': 'النتيجة الإجمالية',
+};
