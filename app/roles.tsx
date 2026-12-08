@@ -1,0 +1,13 @@
+import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Feather } from '@expo/vector-icons';
+import { useAccount } from '@/hooks/useAccount';
+import { useOnboarding } from '@/hooks/useOnboarding';
+import { Role } from '@/services/types';
+import { Screen } from '@/components/layout/Screen';
+import { Illustration } from '@/components/ui/Illustration';
+const roles: { role: Role; description: string; number: string }[] = [{ role: 'Founder', description: 'Build your vision. Find support, partners, and the capital to grow.', number: '01' }, { role: 'Investor', description: 'Discover ambitious startups and connect with exceptional founders.', number: '02' }, { role: 'Visitor', description: 'Explore creativity, share your work, and inspire the next big idea.', number: '03' }];
+export default function RolesPage() {
+ const { theme, data, t } = useAccount(); const { selectRole } = useOnboarding();
+ return <Screen title="Choose your path" subtitle="One community. Endless possibilities." settings={false} back><Text style={[styles.overline, { color: theme.subtle }]}>01 / 03 · YOUR PLACE IN FIKROVA</Text><FlatList data={roles} scrollEnabled={false} keyExtractor={item => item.role} contentContainerStyle={styles.list} renderItem={({ item }) => <Pressable accessibilityRole="button" accessibilityState={{ selected: data.role === item.role }} onPress={() => selectRole(item.role)} style={({ pressed }) => [styles.card, { backgroundColor: theme.surface, borderColor: data.role === item.role ? theme.accent : theme.border, transform: [{ scale: pressed ? .98 : 1 }], opacity: pressed ? .8 : 1 }]}><Illustration kind={item.role.toLowerCase()} size={115}/><View style={styles.cardInfo}><Text style={[styles.number, { color: theme.subtle }]}>{item.number}</Text><Text style={[styles.title, { color: theme.text }]}>{t(item.role)}</Text><Text style={[styles.description, { color: theme.subtle }]}>{item.description}</Text></View><Feather name="arrow-up-right" size={20} color={theme.text}/></Pressable>}/><Text style={[styles.footer, { color: theme.subtle }]}>One account. Every possibility. Switch roles anytime.</Text></Screen>;
+}
+const styles = StyleSheet.create({ overline: { fontSize: 11, letterSpacing: 1.8, fontWeight: '600' }, list: { gap: 16 }, card: { flexDirection: 'row', alignItems: 'center', padding: 16, borderWidth: 1, borderRadius: 28, minHeight: 166, gap: 8 }, cardInfo: { flex: 1, gap: 7 }, number: { fontSize: 11, letterSpacing: 2 }, title: { fontSize: 24, fontWeight: '700', letterSpacing: -.5 }, description: { fontSize: 14, lineHeight: 22 }, footer: { textAlign: 'center', fontSize: 14, lineHeight: 22 } });

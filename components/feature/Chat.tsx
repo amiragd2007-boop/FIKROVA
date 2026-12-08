@@ -1,0 +1,19 @@
+import { useState } from 'react';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
+import { useAccount } from '@/hooks/useAccount';
+import { useCoach } from '@/hooks/useCoach';
+import { people } from '@/services/catalog';
+import { ChatMessage } from '@/services/types';
+import { Button, Chip, Field } from '@/components/ui/Controls';
+import { Illustration } from '@/components/ui/Illustration';
+import { DemoNotice } from './Panels';
+interface ChatViewProps { coach?: boolean }
+export function ChatView({ coach = false }: ChatViewProps) {
+ const { person = 'maya' } = useLocalSearchParams<{ person: string }>(); const { data, update, theme } = useAccount(); const ai = useCoach(); const [input, setInput] = useState('');
+ const contact = people.find(p => p.id === person) || people[0];
+ const messages: ChatMessage[] = coach ? ai.messages : data.messages[person] || [{ id: 'intro', mine: false, text: `Hi, I am ${contact.name}. Tell me what you are working on. This is a local demo conversation.` }];
+ const send = (value = input) => { if (!value.trim() || data.frozen) return; if (coach) ai.send(value); else update({ messages: { ...data.messages, [person]: [...messages, { id: `${Date.now()}`, text: value.trim(), mine: true }] } }); setInput(''); };
+ return <View style={styles.container}>{coach ? <View style={[styles.intro, { backgroundColor: theme.surface, borderColor: theme.border }]}><Illustration kind="robot" size={92}/><View style={{ flex: 1 }}><Text style={[styles.introTitle, { color: theme.text }]}>A better pitch starts here.</Text><Text style={[styles.introBody, { color: theme.subtle }]}>Evaluate. Refine. Build confidence.</Text></View></View> : <Text style={[styles.contact, { color: theme.text }]}>{contact.name} · {contact.title}</Text>}<DemoNotice>{coach ? 'DEMO AI · Preset coaching, not a live AI evaluation.' : 'DEMO CHAT · Messages are local and are not delivered to real users.'}</DemoNotice><FlatList data={messages} scrollEnabled={false} keyExtractor={item => item.id} contentContainerStyle={styles.messages} renderItem={({ item }) => <View style={[styles.bubble, { alignSelf: item.mine ? 'flex-end' : 'flex-start', backgroundColor: item.mine ? theme.accent : theme.surface, borderColor: theme.border }]}><Text style={[styles.speaker, { color: item.mine ? theme.onAccent : theme.subtle }]}>{item.mine ? 'YOU' : coach ? 'FIKROVA COACH' : contact.name.toUpperCase()}</Text><Text style={[styles.message, { color: item.mine ? theme.onAccent : theme.text }]}>{item.text}</Text></View>}/>{coach && ai.busy ? <Text style={{ color: theme.subtle }}>Preparing demo feedback…</Text> : null}{coach ? <View style={styles.prompts}><Chip label="Review my pitch" onPress={() => send('Help me improve my startup pitch.')} /><Chip label="Identify weaknesses" onPress={() => send('What weaknesses should I look for?')}/></View> : null}<Field label={coach ? 'Your pitch or question' : 'Your message'} value={input} onChangeText={setInput} placeholder={coach ? 'Describe your startup idea…' : 'Start a conversation…'} multiline/><Button title={ai.busy && coach ? 'Thinking…' : 'Send message'} icon="send" onPress={() => send()} disabled={!input.trim() || (coach && ai.busy)}/></View>;
+}
+const styles = StyleSheet.create({ container: { gap: 20 }, intro: { flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 24, borderWidth: 1 }, introTitle: { fontSize: 21, fontWeight: '600', lineHeight: 28 }, introBody: { fontSize: 13, lineHeight: 21, marginTop: 8 }, contact: { fontSize: 18, lineHeight: 27, fontWeight: '600' }, messages: { gap: 16 }, bubble: { maxWidth: '93%', borderRadius: 22, padding: 20, borderWidth: 1 }, speaker: { fontSize: 10, fontWeight: '700', letterSpacing: 1.4, marginBottom: 10 }, message: { fontSize: 16, lineHeight: 27 }, prompts: { flexDirection: 'row', gap: 8, flexWrap: 'wrap' } });
